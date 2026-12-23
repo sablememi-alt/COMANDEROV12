@@ -10,6 +10,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Si subiste el proyecto como un solo .zip (por ejemplo ComanderoMR.zip), aquí se descomprime
+      - name: Descomprimir proyecto (.zip)
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            # Acepta cualquier nombre: "ComanderoMR.zip", "ComanderoMR (1).zip", etc.
+            for z in *.zip; do
+              [ -e "$z" ] || continue
+              echo "Descomprimiendo: $z"
+              unzip -q -o "$z" -d proyecto_zip
+            done
+          fi
+          if ! find . -name settings.gradle.kts -not -path './.git/*' | grep -q .; then
+            echo "::error::No encontré el proyecto. Sube ComanderoMR.zip (sin descomprimir) a la raíz del repositorio."
+            exit 1
+          fi
+
       - name: Ubicar el proyecto
         run: |
           DIR=$(dirname "$(find . -name settings.gradle.kts -not -path '*/node_modules/*' | head -1)")
